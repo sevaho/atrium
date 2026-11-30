@@ -9,7 +9,7 @@ spec:
     - name: wg
       namespace: envoy-gateway-system
   hostnames:
-    - theonepager.wg.asic.li
+    - internal.wg.asic.li
   rules:
     - backendRefs:
         - name: theonepager
