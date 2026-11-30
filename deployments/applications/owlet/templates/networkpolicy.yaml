@@ -1,6 +1,7 @@
 ---
-# In: only Envoy may reach the page/vitals; WebRTC media only on 8555. The panel (8088 holds the
-# camera config) and the rest of go2rtc's API stay unreachable for other pods; use port-forward.
+# In: only Envoy may reach the page/vitals; WebRTC media only on 8555 and only from WireGuard
+# peers. The panel (8088 holds the camera config) and the rest of go2rtc's API stay unreachable
+# for other pods; use port-forward.
 # Out: DNS and the public internet (Owlet cloud, camera P2P), nothing in the cluster or private
 # ranges, and not Hetzner's metadata service.
 apiVersion: networking.k8s.io/v1
@@ -25,7 +26,10 @@ spec:
           port: 1984
         - protocol: TCP
           port: 8088
-    - ports:
+    - from:
+        - ipBlock:
+            cidr: 10.234.0.0/24
+      ports:
         - protocol: UDP
           port: 8555
         - protocol: TCP

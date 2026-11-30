@@ -17,6 +17,7 @@ spec:
 ---
 # WebRTC media can't go through the HTTP gateway, so it gets the gateway's WireGuard IP
 # directly; wg0 lets peers reach any port on that IP.
+# Local keeps the peer's 10.234.0.x source (no SNAT), so the NetworkPolicy can match on it.
 apiVersion: v1
 kind: Service
 metadata:
@@ -27,6 +28,7 @@ spec:
     app: owlet
   externalIPs:
     - 10.234.0.10
+  externalTrafficPolicy: Local
   ports:
     - name: webrtc-udp
       port: 8555
