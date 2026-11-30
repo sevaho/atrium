@@ -11,4 +11,6 @@ fileignoreconfig:
   allowed_patterns: ["1_PTWIlWbpegK3lHIdnrErmH44gm9pFAnr88L4TuUwYI"]
 - filename: deployments/mcp/bookkeeping/application.yaml
   allowed_patterns: ["1_PTWIlWbpegK3lHIdnrErmH44gm9pFAnr88L4TuUwYI"]
+- filename: deployments/tooling/theonepager/templates/configmap.yaml
+  allowed_patterns: ["flame_[0-9]+"]
 version: ""
