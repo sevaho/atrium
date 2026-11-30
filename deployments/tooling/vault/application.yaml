@@ -19,6 +19,12 @@ spec:
             namespace: tooling
           server:
             enabled: true
+            # Synced from Vault itself; the Secret survives Vault being down, so Vault can always start.
+            # Fresh cluster only: create the vault-storage Secret by hand once before the first start.
+            extraSecretEnvironmentVars:
+              - envName: VAULT_PG_CONNECTION_URL
+                secretName: vault-storage
+                secretKey: VAULT_PG_CONNECTION_URL
             standalone:
               enabled: true
               config: |-
@@ -35,9 +41,8 @@ spec:
                   }
                 }
 
-                storage "postgresql" {
-                  connection_url = "${VAULT_DB_DSN}"
-                }
+                # connection_url comes from VAULT_PG_CONNECTION_URL, see extraSecretEnvironmentVars
+                storage "postgresql" {}
 
   destination:
     server: "https://kubernetes.default.svc"
