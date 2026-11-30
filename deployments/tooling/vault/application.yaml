@@ -19,9 +19,6 @@ spec:
             namespace: tooling
           server:
             enabled: true
-            # Running version; upgrade to 2.x separately, after a Postgres backup
-            image:
-              tag: "1.21.2"
             # Synced from Vault itself; the Secret survives Vault being down, so Vault can always start.
             # Fresh cluster only: create the vault-storage Secret by hand once before the first start.
             extraSecretEnvironmentVars:
