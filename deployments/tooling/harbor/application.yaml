@@ -15,9 +15,6 @@ spec:
       valuesObject:
         harbor:
           externalURL: https://${HARBOR_HOST}
-          core:
-            serviceAnnotations:
-              external-dns.alpha.kubernetes.io/hostname: ${HARBOR_HOST}
           expose:
             type: ingress
             ingress:
