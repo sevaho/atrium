@@ -14,49 +14,34 @@ spec:
       releaseName: harbor
       valuesObject:
         harbor:
-          externalURL: https://${HARBOR_HOST}
+          externalURL: https://cr.asic.li
           expose:
-            type: ingress
-            ingress:
-              annotations:
-                ingress.kubernetes.io/ssl-redirect: 'true'
-                nginx.ingress.kubernetes.io/ssl-redirect: 'true'
-                ingress.kubernetes.io/proxy-body-size: '0'
-                nginx.ingress.kubernetes.io/proxy-body-size: '0'
-                cert-manager.io/cluster-issuer: letsencrypt-prod
-                nginx.ingress.kubernetes.io/whitelist-source-range: ${HARBOR_IP_WHITELIST}
-              className: nginx
+            type: route
+            route:
+              parentRefs:
+                - name: wg
+                  namespace: envoy-gateway-system
               hosts:
-                core: ${HARBOR_HOST}
-            tls:
-              enabled: true
-              certSource: secret
-              secret:
-                secretName: harbor-tls-certs
+                - cr.asic.li
+          # Own passwordless Redis: the chart reads an external Redis password via helm lookup,
+          # which Argo can't do, so it would have to be in git
           redis:
-            type: external
-            external:
-              addr: redis-master.redis.svc.cluster.local:6379
-              # If using existingSecret, the key must be REDIS_PASSWORD (this secret does not work, something wrong with chart)
-              # existingSecret: "harbor-data-secret"
-              password: ${REDIS_PASSWORD}
+            type: internal
           persistence:
             enabled: true
             imageChartStorage:
               type: s3
               s3:
-                region: ${AWS_S3_REGION}
-                bucket: ${AWS_S3_BUCKET}
                 rootdirectory: "/harbor/images"
-                regionendpoint:  ${AWS_S3_ENDPOINT}
-                # keys in the secret should be REGISTRY_STORAGE_S3_ACCESSKEY and REGISTRY_STORAGE_S3_SECRETKEY for registry
+                # The registry reads REGISTRY_STORAGE_S3_* (keys, region, bucket, endpoint) as env
+                # overrides from this secret, keeping the bucket out of this public repo
                 existingSecret: "harbor-data-secret"
           database:
             type: external
             external:
-              host: ${HARBOR_DB_HOST}
-              port: ${HARBOR_DB_PORT}
-              username: ${HARBOR_DB_USERNAME}
+              host: server.asic.li
+              port: 5432
+              username: harbor
               # if using existing secret, the key must be "password"
               existingSecret: "harbor-data-secret"
               coreDatabase: harbor
@@ -73,13 +58,3 @@ spec:
     value: https://github.com/goharbor/harbor/releases
   - name: values.yaml
     value: https://github.com/goharbor/harbor-helm/blob/main/values.yaml
----
-apiVersion: v1
-data:
-  REGISTRY_STORAGE_S3_ACCESSKEY: ${AWS_S3_ACCESS_KEY::BASE64}
-  REGISTRY_STORAGE_S3_SECRETKEY: ${AWS_S3_SECRET_KEY::BASE64}
-  password: ${HARBOR_DB_PASSWORD::BASE64}
-kind: Secret
-metadata:
-  name: harbor-data-secret
-  namespace: tooling

@@ -1,0 +1,38 @@
+---
+# Overrides the gateway's WireGuard-only policy for the registry: the node (containerd pulls)
+# and pods (CI pushes) reach cr.asic.li too, they show up as the node IP or a pod IP
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: harbor
+  namespace: tooling
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: harbor-route
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: wireguard-node-pods
+        action: Allow
+        principal:
+          clientCIDRs:
+            - 10.234.0.0/24
+            - 188.40.132.107/32
+            - 10.42.0.0/16
+---
+# Envoy's default 15s route timeout would cut off pushes of large layers
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: harbor
+  namespace: tooling
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: harbor-route
+  timeout:
+    http:
+      requestTimeout: 1h

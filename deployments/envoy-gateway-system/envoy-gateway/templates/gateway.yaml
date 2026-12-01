@@ -57,3 +57,17 @@ spec:
           selector:
             matchLabels:
               wg-gateway: "true"
+    # The registry keeps its old name; cr.asic.li points at 10.234.0.10 like *.wg.asic.li
+    - name: cr
+      protocol: HTTPS
+      port: 443
+      hostname: cr.asic.li
+      tls:
+        certificateRefs:
+          - name: cr-asic-li-tls
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              wg-gateway: "true"

@@ -1,0 +1,47 @@
+---
+# The internal Redis has no password, so only Harbor's own pods may reach it
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: harbor-redis
+  namespace: tooling
+spec:
+  podSelector:
+    matchLabels:
+      app: harbor
+      component: redis
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: harbor
+      ports:
+        - protocol: TCP
+          port: 6379
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: harbor-from-envoy
+  namespace: tooling
+spec:
+  podSelector:
+    matchExpressions:
+      - key: component
+        operator: In
+        values: [core, portal]
+    matchLabels:
+      app: harbor
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: envoy-gateway-system
+    - from:
+        - podSelector:
+            matchLabels:
+              app: harbor
