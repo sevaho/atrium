@@ -17,6 +17,9 @@ spec:
           externalURL: https://cr.asic.li
           expose:
             type: route
+            # TLS ends at Envoy
+            tls:
+              enabled: false
             route:
               parentRefs:
                 - name: wg
