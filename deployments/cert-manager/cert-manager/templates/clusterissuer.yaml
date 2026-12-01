@@ -1,0 +1,25 @@
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-prod
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: sebastiaan@sevaho.io
+    privateKeySecretRef:
+      name: letsencrypt-prod
+    solvers:
+    - dns01:
+        digitalocean:
+          tokenSecretRef:
+            name: digitalocean-dns
+            key: DO_TOKEN
+      selector:
+        dnsZones:
+          - "asic.li"
+          - "*.asic.li"
+          - "capnhook.dev"
+          - "*.capnhook.dev"
+          - "goforms.dev"
+          - "*.goforms.dev"
