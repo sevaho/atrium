@@ -20,3 +20,6 @@ wireguard_peers:
   - name: chromebook
     public_key: 8e+VfJXZ3cWVlnQqfxce0l7d8SNiz+ySLDhrwNaNrjY=
     address: 10.234.0.5/32
+  - name: pixel-10a
+    public_key: wQ5i3bbAtlbR0ns28/6eEM/Bhsh7ZjXW6UagL033PBI=
+    address: 10.234.0.6/32
