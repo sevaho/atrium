@@ -56,6 +56,9 @@ spec:
       app: owlet
   template:
     metadata:
+      annotations:
+        # Bump to restart the pod after a go2rtc config change
+        owlet/config-revision: "2"
       labels:
         app: owlet
     spec:
