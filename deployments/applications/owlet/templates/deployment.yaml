@@ -21,6 +21,10 @@ data:
   go2rtc.yaml: |
     api:
       static_dir: /app/www
+    # ponytail: temporary, to see why the MacBook's WebRTC sessions close after a few seconds
+    log:
+      webrtc: debug
+      api: debug
     webrtc:
       # TCP only: over UDP, keyframes (full-size packets) got lost inside WireGuard and the
       # Chromebook and Mac never showed a frame; TCP resends and sizes its packets to fit
@@ -30,13 +34,18 @@ data:
         - 10.234.0.10:8555
     # The real camera name comes from Vault; the page and route only know this neutral alias
     streams:
-      camera: rtsp://127.0.0.1:8554/${OWLET_CONFIG_CAMERA_NAME}
+      # The camera sometimes pauses longer than go2rtc's 5s RTSP read timeout; that dropped every
+      # viewer at once, so allow 30s
+      camera: rtsp://127.0.0.1:8554/${OWLET_CONFIG_CAMERA_NAME}#timeout=30
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: owlet
   namespace: applications
+  annotations:
+    # go2rtc reads its config only at start
+    reloader.stakater.com/auto: "true"
 spec:
   replicas: 1
   # The camera allows one session, so never run two pods at once
