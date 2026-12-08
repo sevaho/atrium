@@ -23,6 +23,10 @@ kind: Service
 metadata:
   name: owlet-webrtc
   namespace: applications
+  annotations:
+    # Both ports were 8555; the client-side patch keys ports on number alone and dropping UDP
+    # emptied the list. Server-side apply keys on number and protocol.
+    argocd.argoproj.io/sync-options: ServerSideApply=true
 spec:
   selector:
     app: owlet
