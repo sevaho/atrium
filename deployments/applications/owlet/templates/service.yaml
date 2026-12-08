@@ -30,10 +30,6 @@ spec:
     - 10.234.0.10
   externalTrafficPolicy: Local
   ports:
-    - name: webrtc-udp
-      port: 8555
-      targetPort: webrtc-udp
-      protocol: UDP
     - name: webrtc-tcp
       port: 8555
       targetPort: webrtc-tcp
