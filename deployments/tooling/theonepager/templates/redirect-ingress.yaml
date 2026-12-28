@@ -1,0 +1,27 @@
+---
+# Public name only redirects; the page itself is served on the wg gateway.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: theonepager-redirect
+  namespace: tooling
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/permanent-redirect: https://internal.wg.asic.li
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - internal.asic.li
+      secretName: theonepager-redirect
+  rules:
+    - host: internal.asic.li
+      http:
+        paths:
+          - pathType: Prefix
+            path: /
+            backend:
+              service:
+                name: theonepager
+                port:
+                  number: 80
