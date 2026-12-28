@@ -26,6 +26,20 @@ spec:
                   namespace: envoy-gateway-system
               hosts:
                 - cr.asic.li
+          # The chart generates these on every render (Argo can't helm lookup), which restarts Harbor
+          # on every sync; pinned in Vault instead. secretKey encrypts data in the DB: never change it.
+          existingSecretSecretKey: harbor-secrets
+          existingSecretAdminPassword: harbor-secrets
+          core:
+            existingSecret: harbor-secrets
+            secretName: harbor-secrets
+            existingXsrfSecret: harbor-secrets
+          jobservice:
+            existingSecret: harbor-secrets
+          registry:
+            existingSecret: harbor-secrets
+            credentials:
+              existingSecret: harbor-secrets
           # Own passwordless Redis: the chart reads an external Redis password via helm lookup,
           # which Argo can't do, so it would have to be in git
           redis:
