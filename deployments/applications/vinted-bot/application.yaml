@@ -1,0 +1,82 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: vinted-bot
+  namespace: argocd
+spec:
+  project: default
+  source:
+    path: deployments/applications/vinted-bot
+    repoURL: 'https://github.com/sevaho/atrium'
+    targetRevision: HEAD
+    helm:
+      releaseName: vinted-bot
+      valuesObject:
+        application:
+          nameOverride: vinted-bot
+          replicaCount: 1
+
+          # Searches, destinations, tokens and the dashboard password are set in
+          # the dashboard and stored in SQLite on the PVC.
+          env:
+            VINTED_BOT_WEB_PUBLIC_URL: https://vinted.wg.asic.li
+            VINTED_BOT_WEB_ALLOWED_HOSTS: vinted.wg.asic.li
+            VINTED_BOT_TIMEZONE: Europe/Brussels
+            VINTED_BOT_TELEMETRY: "false"
+
+          image:
+            repository: ghcr.io/jasp-nerd/vinted-bot
+            tag: "2.7.2"
+            pullPolicy: IfNotPresent
+
+          service:
+            type: ClusterIP
+            port: 80
+            targetPort: 8000
+
+          # Checks the poll loop is recent, not just that the process is up.
+          livenessProbe:
+            exec:
+              command: [vinted-bot, heartbeat]
+            initialDelaySeconds: 120
+            periodSeconds: 60
+            timeoutSeconds: 10
+
+          resources:
+            requests:
+              memory: 100Mi
+            limits:
+              memory: 400Mi
+
+          # The image's entrypoint only needs root to chown /data; fsGroup does that.
+          security:
+            enabled: true
+            podSecurityContext:
+              runAsNonRoot: true
+              runAsUser: 10001
+              runAsGroup: 10001
+              fsGroup: 10001
+            containerSecurityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: false
+
+          pvc:
+            enabled: true
+            name: data
+            size: 1Gi
+            mountPath: /data
+
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: applications
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: false
+
+  info:
+  - name: github
+    value: https://github.com/jasp-nerd/vinted-bot
+  - name: configuration
+    value: https://github.com/jasp-nerd/vinted-bot/blob/main/docs/configuration.md

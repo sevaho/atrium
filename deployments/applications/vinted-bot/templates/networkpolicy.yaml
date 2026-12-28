@@ -1,0 +1,17 @@
+---
+# Only Envoy (WireGuard gateway) may reach the Vinted bot.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vinted-bot-from-envoy
+  namespace: applications
+spec:
+  podSelector:
+    matchLabels:
+      app: vinted-bot
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: envoy-gateway-system
