@@ -1,5 +1,6 @@
 ---
-# Only Envoy (WireGuard gateway) may reach the ArgoCD API/UI.
+# Envoy (WireGuard gateway) for the API/UI, ingress-nginx for the public
+# /api/webhook path only (see webhook-ingress.yaml).
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -15,3 +16,9 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: envoy-gateway-system
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: rke2-ingress-nginx

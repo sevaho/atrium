@@ -1,0 +1,26 @@
+---
+# GitHub can't reach the WireGuard gateway, so only the webhook path is public.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: argocd-webhook
+  namespace: argocd
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - webhook-cd.asic.li
+      secretName: argocd-webhook
+  rules:
+    - host: webhook-cd.asic.li
+      http:
+        paths:
+          - pathType: Exact
+            path: /api/webhook
+            backend:
+              service:
+                name: argocd-server
+                port:
+                  number: 80
