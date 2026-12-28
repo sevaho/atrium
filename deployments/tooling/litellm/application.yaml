@@ -63,6 +63,19 @@ spec:
                 litellm_params:
                   model: mistral/mistral-small-2603
                   api_key: os.environ/MISTRAL_API_KEY
+              # NemoChonk family, pretrained with NVIDIA. Public preview.
+              - model_name: mistral-5-flash
+                # https://docs.mistral.ai/models/mistral-5-flash
+                # $0.21 / $0.60
+                litellm_params:
+                  model: mistral/mistral-5-flash
+                  api_key: os.environ/MISTRAL_API_KEY
+              - model_name: mistral-5-nano
+                # https://docs.mistral.ai/models/mistral-5-nano
+                # $0.105 / $0.30
+                litellm_params:
+                  model: mistral/mistral-5-nano
+                  api_key: os.environ/MISTRAL_API_KEY
               # Served on Mistral's /v1/ocr, not /v1/chat/completions.
               - model_name: mistral-ocr
                 # https://docs.mistral.ai/models/ocr-4-1
