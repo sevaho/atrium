@@ -1,0 +1,64 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: changedetection
+  namespace: argocd
+spec:
+  project: default
+  source:
+    path: deployments/tooling/changedetection
+    repoURL: 'https://github.com/sevaho/atrium'
+    targetRevision: HEAD
+    helm:
+      releaseName: changedetection
+      valuesObject:
+        application:
+          nameOverride: changedetection
+          replicaCount: 1
+
+          env:
+            BASE_URL: https://changedetection.wg.asic.li
+            DISABLE_VERSION_CHECK: true
+            HIDE_REFERER: true
+            LOGGER_LEVEL: TRACE
+            PORT: 3000
+            TZ: Europe/Brussels
+
+          image:
+            repository: ghcr.io/dgtlmoon/changedetection.io
+            tag: latest
+
+          imagePullSecrets: [regcred]
+
+          resources:
+            requests:
+              memory: 300Mi
+            limits:
+              memory: 800Mi
+
+          security:
+            enabled: false
+
+          service:
+            type: ClusterIP
+            port: 80
+            targetPort: 3000
+
+          pvc:
+            enabled: true
+            name: data
+            size: 1Gi
+            mountPath: /datastore
+
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: tooling
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: false
+
+  info:
+  - name: releasenotes
+    value: https://github.com/dgtlmoon/changedetection.io/releases
