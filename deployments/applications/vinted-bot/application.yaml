@@ -29,7 +29,7 @@ spec:
           # means going back to an upstream image needs the pre-upgrade database backup.
           image:
             repository: cr.asic.li/applications/vinted-bot
-            tag: "2.7.3-triage.1"
+            tag: "2.7.3-triage.2"
             pullPolicy: IfNotPresent
 
           imagePullSecrets:
