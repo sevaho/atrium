@@ -1,0 +1,72 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: spectrum
+  namespace: argocd
+spec:
+  project: default
+  source:
+    path: deployments/applications/spectrum
+    repoURL: 'https://github.com/sevaho/atrium'
+    targetRevision: HEAD
+    helm:
+      releaseName: spectrum
+      valuesObject:
+        application:
+          nameOverride: spectrum
+          replicaCount: 1
+
+          image:
+            repository: cr.asic.li/applications/spectrum
+            tag: latest
+            pullPolicy: Always
+
+          args:
+            - --serve
+            - --port
+            - "8080"
+
+          env:
+            DATA_DIR: /data
+            CHROME_PATH: /headless-shell/headless-shell
+            # Chrome's sandbox needs user namespaces the pod doesn't get; the pod is the sandbox.
+            CHROME_NO_SANDBOX: "true"
+            HOME: /tmp
+
+          service:
+            type: ClusterIP
+            port: 80
+            targetPort: 8080
+
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+
+          # Headless Chromium crawls up to SAVE_PARALLEL sites at once.
+          resources:
+            requests:
+              memory: 256Mi
+            limits:
+              memory: 2Gi
+
+          # Sites, board and dedupe blobs; blobs are hard links, so they must share this one volume.
+          pvc:
+            enabled: true
+            name: data
+            size: 20Gi
+            mountPath: /data
+
+  destination:
+    server: "https://kubernetes.default.svc"
+    namespace: applications
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: false
+
+  info:
+  - name: github
+    value: https://github.com/sevaho/spectrum

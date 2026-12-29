@@ -1,0 +1,17 @@
+---
+# Spectrum has no auth and can crawl any URL, so only Envoy (WireGuard gateway) may reach it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: spectrum-from-envoy
+  namespace: applications
+spec:
+  podSelector:
+    matchLabels:
+      app: spectrum
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: envoy-gateway-system
