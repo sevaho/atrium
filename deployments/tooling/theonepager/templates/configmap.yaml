@@ -66,6 +66,9 @@ data:
         - name: "LiteLLM"
           description: "LLM gateway"
           link: https://litellm.wg.asic.li
+        - name: "Spectrum"
+          description: "Saved websites canvas"
+          link: https://spectrum.wg.asic.li
 
       3. Observability:
         - name: "Gatus"

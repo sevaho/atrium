@@ -24,8 +24,6 @@ spec:
 
           args:
             - --serve
-            - --port
-            - "8080"
 
           env:
             DATA_DIR: /data
