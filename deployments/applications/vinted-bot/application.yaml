@@ -25,10 +25,15 @@ spec:
             VINTED_BOT_TIMEZONE: Europe/Brussels
             VINTED_BOT_TELEMETRY: "false"
 
+          # Own build of upstream 2.7.3 plus AI triage and a strict AI gate. Its migration 0016
+          # means going back to an upstream image needs the pre-upgrade database backup.
           image:
-            repository: ghcr.io/jasp-nerd/vinted-bot
-            tag: "2.7.2"
+            repository: cr.asic.li/applications/vinted-bot
+            tag: "2.7.3-triage.1"
             pullPolicy: IfNotPresent
+
+          imagePullSecrets:
+            - regcred
 
           service:
             type: ClusterIP
