@@ -71,3 +71,17 @@ spec:
           selector:
             matchLabels:
               wg-gateway: "true"
+    # Spectrum replays each saved site on its own origin; *.wg.asic.li covers only one level.
+    - name: spectrum
+      protocol: HTTPS
+      port: 443
+      hostname: "*.spectrum.wg.asic.li"
+      tls:
+        certificateRefs:
+          - name: spectrum-wildcard-tls
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              wg-gateway: "true"

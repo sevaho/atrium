@@ -24,3 +24,16 @@ spec:
     name: letsencrypt-prod
   dnsNames:
     - cr.asic.li
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: spectrum-wildcard
+  namespace: envoy-gateway-system
+spec:
+  secretName: spectrum-wildcard-tls
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-prod
+  dnsNames:
+    - "*.spectrum.wg.asic.li"

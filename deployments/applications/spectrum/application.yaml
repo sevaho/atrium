@@ -19,8 +19,8 @@ spec:
 
           image:
             repository: cr.asic.li/applications/spectrum
-            tag: latest
-            pullPolicy: Always
+            tag: v0.0.2
+            pullPolicy: IfNotPresent
 
           args:
             - --serve
@@ -31,6 +31,9 @@ spec:
             # Chrome's sandbox needs user namespaces the pod doesn't get; the pod is the sandbox.
             CHROME_NO_SANDBOX: "true"
             HOME: /tmp
+            # Each saved site replays on its own origin: https://<slug>.spectrum.wg.asic.li
+            REPLAY_DOMAIN: spectrum.wg.asic.li
+            REPLAY_SCHEME: https
 
           service:
             type: ClusterIP

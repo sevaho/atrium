@@ -10,6 +10,7 @@ spec:
       namespace: envoy-gateway-system
   hostnames:
     - spectrum.wg.asic.li
+    - "*.spectrum.wg.asic.li"
   rules:
     - backendRefs:
         - name: spectrum
