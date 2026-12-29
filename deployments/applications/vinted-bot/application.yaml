@@ -35,6 +35,10 @@ spec:
           imagePullSecrets:
             - regcred
 
+          # AI settings written outside the dashboard are only read at startup; bump to restart.
+          extraAnnotations:
+            vinted-bot/restarted-for: "ai-triage-settings-1"
+
           service:
             type: ClusterIP
             port: 80
